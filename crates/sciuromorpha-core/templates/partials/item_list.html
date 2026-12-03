@@ -1,0 +1,67 @@
+{% if items.is_empty() && !is_append %}
+<div class="section-block empty-state">
+    {{ i18n.t("index.empty_results") }}
+</div>
+{% else %}
+{% if !is_append %}
+<div class="item-feed">
+{% endif %}
+{% for item in items %}
+<article class="item-row">
+    <div class="item-row-main">
+        <div class="item-row-left">
+            {% if item.has_thumbnail %}
+            <a href="/items/{{ item.id }}" class="item-thumb-link">
+                <img src="/blobs/{{ item.id }}/role/derived_thumbnail" alt="{{ item.title }}" loading="lazy" class="item-thumb" />
+            </a>
+            {% endif %}
+            <div class="item-info">
+                <h2 class="item-title">
+                    <a href="/items/{{ item.id }}">{{ item.title }}</a>
+                </h2>
+                <div class="meta-line">
+                    <span>{{ item.source_type }}</span>
+                    <span class="meta-sep">·</span>
+                    <span>{{ item.item_type }}</span>
+                    <span class="meta-sep">·</span>
+                    <span class="status-text {% if item.status == "ready" %}status-ready{% else %}status-processing{% endif %}">{{ item.status }}</span>
+                    {% for tag in item.acl_tags %}
+                    <span class="meta-sep">·</span>
+                    <span>acl:{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% if !item.author_names.is_empty() %}
+                <div class="meta-line">
+                    {{ i18n.t("index.author_prefix") }}: {{ item.author_names.join(", ") }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="item-timestamp">
+            {{ item.captured_at_display }}
+        </div>
+    </div>
+
+    {% if item.has_derived_audio %}
+    <audio controls preload="none" src="/blobs/{{ item.id }}/role/derived_audio"></audio>
+    {% endif %}
+</article>
+{% endfor %}
+{% if has_more %}
+<div class="load-more-sentinel"
+     hx-get="{{ next_page_url }}"
+     hx-trigger="revealed"
+     hx-swap="outerHTML">
+    <button type="button"
+            class="btn-secondary"
+            hx-get="{{ next_page_url }}"
+            hx-target="closest .load-more-sentinel"
+            hx-swap="outerHTML">
+        {{ i18n.t("index.load_more") }}
+    </button>
+</div>
+{% endif %}
+{% if !is_append %}
+</div>
+{% endif %}
+{% endif %}

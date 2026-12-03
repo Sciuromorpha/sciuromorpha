@@ -1,0 +1,26 @@
+<div class="notice {% if merged_existing && !requeued %}notice-ok{% else %}notice-warn{% endif %}">
+    <div class="notice-title">
+        {% if merged_existing && !requeued %}
+        {{ i18n.t("ingest.merged_refreshed") }}
+        {% else if merged_existing %}
+        {{ i18n.t("ingest.merged_requeued") }}
+        {% else %}
+        {{ i18n.t("ingest.queued") }}
+        {% endif %}
+        <span class="meta-sep">·</span>
+        <a href="{{ item_url }}"{% if open_in_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ i18n.t("ingest.item_label") }} {{ item_id }}</a>
+    </div>
+    <div class="meta-line">
+        {{ i18n.t("ingest.source_url") }}: {{ url }}
+        <span class="meta-sep">·</span>
+        ACL: {{ acl_tags_display }}
+        {% if extract_audio %}
+        <span class="meta-sep">·</span>
+        {{ i18n.t("ingest.extract_audio_checked") }}
+        {% endif %}
+        {% if used_ephemeral_cookies %}
+        <span class="meta-sep">·</span>
+        {{ i18n.t("ingest.ephemeral_cookies") }}
+        {% endif %}
+    </div>
+</div>

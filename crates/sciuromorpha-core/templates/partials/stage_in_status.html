@@ -1,0 +1,23 @@
+<div class="notice notice-warn" id="stage-in-{{ blob_sha256 }}">
+    <div class="notice-title">
+        <span>{{ i18n.t("stage_in.offline_tag") }}</span>
+        <span class="meta-sep">·</span>
+        <span>{{ i18n.t("stage_in.offline_heading") }} ({{ backend_id }})</span>
+    </div>
+    <p class="meta-line">
+        SHA-256: <code>{{ blob_sha256 }}</code>
+    </p>
+    {% match status_message %}
+    {% when Some with (msg) %}
+    <p class="meta-line status-text status-ready">{{ msg }}</p>
+    {% when None %}
+    <div class="form-row">
+        <button type="button"
+                hx-post="/api/blobs/{{ item_id }}/sha256/{{ blob_sha256 }}/stage-in"
+                hx-target="#stage-in-{{ blob_sha256 }}"
+                hx-swap="outerHTML">
+            {{ i18n.t("stage_in.request_button") }}
+        </button>
+    </div>
+    {% endmatch %}
+</div>

@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ i18n.t("authors.page_title") }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ i18n.t("authors.heading") }}</h1>
+        <p class="page-subtitle">{{ i18n.t("authors.subtitle") }}</p>
+    </div>
+</div>
+
+<section class="section-block">
+    {% if identities.is_empty() %}
+    <p class="empty-state">{{ i18n.t("authors.empty") }}</p>
+    {% else %}
+    <form method="POST" action="/authors/merge" class="panel-inset">
+        <h2 class="section-heading">{{ i18n.t("authors.merge_heading") }}</h2>
+        <div class="form-grid">
+            <label class="field-group">
+                <span class="field-label">{{ i18n.t("authors.mode_a_label") }}</span>
+                <select name="identity_id">
+                    <option value="">{{ i18n.t("authors.mode_a_none") }}</option>
+                    {% for ident in identities %}
+                    <option value="{{ ident.identity_id }}">[{{ ident.platform }}] {{ ident.handle }} ({{ ident.author_display_name }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="field-group">
+                <span class="field-label">{{ i18n.t("authors.mode_b_label") }}</span>
+                <select name="source_author_id">
+                    <option value="">{{ i18n.t("authors.mode_b_none") }}</option>
+                    {% for a in authors %}
+                    <option value="{{ a.id }}">{{ a.display_name }} ({{ a.id }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="field-group">
+                <span class="field-label">{{ i18n.t("authors.target_label") }}</span>
+                <select name="target_author_id" required>
+                    <option value="">{{ i18n.t("authors.target_placeholder") }}</option>
+                    {% for a in authors %}
+                    <option value="{{ a.id }}">{{ a.display_name }} ({{ a.id }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+        <button type="submit">{{ i18n.t("authors.merge_submit") }}</button>
+    </form>
+
+    <h2 class="section-heading">{{ i18n.t("authors.identities_heading") }}</h2>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{{ i18n.t("authors.col_author") }}</th>
+                    <th>{{ i18n.t("authors.col_platform") }}</th>
+                    <th>{{ i18n.t("authors.col_handle") }}</th>
+                    <th>{{ i18n.t("authors.col_uid") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ident in identities %}
+                <tr>
+                    <td>
+                        <strong>{{ ident.author_display_name }}</strong>
+                        <div class="meta-line"><code>{{ ident.author_id }}</code></div>
+                    </td>
+                    <td>{{ ident.platform }}</td>
+                    <td><strong>{{ ident.handle }}</strong></td>
+                    <td class="td-muted"><code>{{ ident.platform_uid }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

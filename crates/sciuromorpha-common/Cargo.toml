@@ -1,0 +1,24 @@
+[package]
+name = "sciuromorpha-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+s3 = ["dep:aws-sdk-s3"]
+
+[dependencies]
+async-trait.workspace = true
+aws-sdk-s3 = { workspace = true, optional = true }
+chrono.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+uuid.workspace = true

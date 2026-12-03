@@ -1,0 +1,26 @@
+<div class="notice">
+    <div class="form-row" style="margin-top: 0; margin-bottom: 0.65rem; justify-content: space-between;">
+        <span class="meta-line" style="margin: 0;">{{ i18n.t("credentials.pixiv_expires") }} {{ expires_at_display }}</span>
+        <a class="btn btn-sm" href="{{ auth_url }}" target="_blank" rel="noopener noreferrer">
+            {{ i18n.t("credentials.pixiv_open_login") }} &#8599;
+        </a>
+    </div>
+    <p class="meta-line" style="margin-bottom: 0.65rem;">
+        {{ i18n.t("credentials.pixiv_paste_hint") }}
+    </p>
+    <form action="/api/admin/oauth/pixiv/callback"
+          method="post"
+          hx-post="/api/admin/oauth/pixiv/callback"
+          hx-target="#pixiv-oauth-result"
+          hx-swap="innerHTML">
+        <input type="hidden" name="state" value="{{ state }}" />
+        <input type="text"
+               name="callback_url"
+               required
+               placeholder="pixiv://account/login?code=..." />
+        <div class="form-row">
+            <button type="submit">{{ i18n.t("credentials.pixiv_submit_callback") }}</button>
+        </div>
+    </form>
+    <div id="pixiv-oauth-result"></div>
+</div>

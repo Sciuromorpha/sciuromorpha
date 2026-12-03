@@ -1,0 +1,57 @@
+<div class="clipper-panel">
+    <div class="clipper-meta">
+        <span>{{ i18n.t("clipper.platform") }}: <strong>{{ platform }}</strong></span>
+        <span class="meta-sep">·</span>
+        {% match credential_status %}
+        {% when Some with (cred) %}
+        <span class="status-text status-ready">{{ i18n.t("clipper.credential_managed") }}: {{ cred }}</span>
+        {% when None %}
+        <span>{{ i18n.t("clipper.credential_none") }}</span>
+        {% endmatch %}
+        {% match existing_item_id %}
+        {% when Some with (item_id) %}
+        <span class="meta-sep">·</span>
+        <span class="status-text status-processing">
+            {{ i18n.t("clipper.existing_item") }}
+            {% match existing_item_status %}
+            {% when Some with (st) %}({{ st }}){% when None %}{% endmatch %}
+        </span>
+        <span class="meta-sep">·</span>
+        <a href="{{ base_url }}/items/{{ item_id }}" target="_blank" rel="noopener noreferrer">{{ i18n.t("clipper.view_item") }}</a>
+        {% when None %}
+        {% endmatch %}
+    </div>
+
+    {% if !title.is_empty() %}
+    <div class="clipper-title">{{ title }}</div>
+    {% endif %}
+
+    <form action="{{ base_url }}/api/ingest/url"
+          method="post"
+          hx-post="{{ base_url }}/api/ingest/url"
+          hx-target="#clipper-ingest-result"
+          hx-swap="innerHTML">
+        <input type="hidden" name="url" value="{{ url }}" />
+        <input type="hidden" name="from_clipper" value="true" />
+
+        <div class="field-group">
+            <label class="field-label">{{ i18n.t("clipper.target_url") }}</label>
+            <input type="url" value="{{ url }}" readonly />
+        </div>
+
+        <div class="field-group">
+            <label for="clipper-acl-tags" class="field-label">{{ i18n.t("clipper.acl_tags") }}</label>
+            <input type="text" id="clipper-acl-tags" name="acl_tags" value="private" placeholder="private, music, friends" />
+        </div>
+
+        <div class="form-row" style="justify-content: space-between;">
+            <label class="checkbox-label">
+                <input type="checkbox" name="extract_audio" value="true" />
+                <span>{{ i18n.t("clipper.extract_audio") }}</span>
+            </label>
+            <button type="submit">{{ i18n.t("clipper.submit") }}</button>
+        </div>
+    </form>
+
+    <div id="clipper-ingest-result"></div>
+</div>

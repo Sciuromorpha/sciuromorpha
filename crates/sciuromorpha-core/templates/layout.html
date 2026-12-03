@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="{{ i18n.lang_code() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ i18n.t("app.title_default") }}{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+    <script src="/assets/app.js"></script>
+    <link rel="stylesheet" href="/assets/app.css">
+    <script src="/assets/htmx.min.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="navbar-brand" href="/">
+                <img class="brand-mark" src="/assets/icon.svg" alt="" width="24" height="24">
+                <span>{{ i18n.t("app.name") }}</span>
+            </a>
+
+            <nav class="navbar-nav" aria-label="Main navigation">
+                <a class="nav-link" href="/"{% if active_nav == "library" %} aria-current="page"{% endif %}>{{ i18n.t("nav.library") }}</a>
+                {% if is_owner %}
+                <a class="nav-link" href="/authors"{% if active_nav == "authors" %} aria-current="page"{% endif %}>{{ i18n.t("nav.authors") }}</a>
+                <a class="nav-link" href="/storage/cold"{% if active_nav == "cold" %} aria-current="page"{% endif %}>{{ i18n.t("nav.cold_storage") }}</a>
+                <a class="nav-link" href="/settings/credentials"{% if active_nav == "credentials" %} aria-current="page"{% endif %}>{{ i18n.t("nav.credentials") }}</a>
+                {% endif %}
+                {% if is_authenticated %}
+                <a class="nav-link" href="/auth/logout">{{ i18n.t("nav.sign_out") }}</a>
+                {% else %}
+                <a class="nav-link" href="/auth/login">{{ i18n.t("nav.sign_in") }}</a>
+                {% endif %}
+            </nav>
+
+            <div class="header-controls">
+                <select id="lang-switcher" class="lang-select" aria-label="{{ i18n.t("nav.language_label") }}">
+                    {% for loc in i18n.locales() %}
+                    <option value="{{ loc.code() }}"{% if i18n.is_locale(loc) %} selected{% endif %}>{{ loc.native_name() }}</option>
+                    {% endfor %}
+                </select>
+                <button type="button" id="theme-toggle-btn" class="icon-btn" aria-label="{{ i18n.t("nav.theme_toggle") }}" title="{{ i18n.t("nav.theme_toggle") }}">
+                    <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                    </svg>
+                    <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ i18n.t("cold.page_title") }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ i18n.t("cold.heading") }}</h1>
+        <p class="page-subtitle">{{ i18n.t("cold.subtitle") }}</p>
+    </div>
+</div>
+
+<section class="section-block">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{{ i18n.t("cold.col_backend") }}</th>
+                    <th>{{ i18n.t("cold.col_driver") }}</th>
+                    <th>{{ i18n.t("cold.col_tier") }}</th>
+                    <th>{{ i18n.t("cold.col_status") }}</th>
+                    <th class="td-num">{{ i18n.t("cold.col_pending_count") }}</th>
+                    <th class="td-num">{{ i18n.t("cold.col_pending_size") }}</th>
+                    <th class="td-num">{{ i18n.t("cold.col_synced_count") }}</th>
+                    <th class="td-num">{{ i18n.t("cold.col_synced_size") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in backends %}
+                <tr>
+                    <td><code>{{ b.id }}</code></td>
+                    <td>{{ b.driver }}</td>
+                    <td class="td-muted">{{ b.tier }}</td>
+                    <td>
+                        {% if b.is_online %}
+                        <span class="status-pill status-pill-ready">{{ i18n.t("cold.status_online") }}</span>
+                        {% else %}
+                        <span class="status-pill status-pill-processing">{{ i18n.t("cold.status_offline") }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="td-num">{{ b.pending_count }}</td>
+                    <td class="td-num">{{ b.pending_size_human }}</td>
+                    <td class="td-num">{{ b.synced_count }}</td>
+                    <td class="td-num">{{ b.synced_size_human }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section-block">
+    <h2 class="section-heading">{{ i18n.t("cold.stage_in_heading") }}</h2>
+    {% if stage_in_requests.is_empty() %}
+    <p class="empty-state">{{ i18n.t("cold.stage_in_empty") }}</p>
+    {% else %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{{ i18n.t("cold.col_status") }}</th>
+                    <th>{{ i18n.t("cold.col_backend") }}</th>
+                    <th>{{ i18n.t("cold.col_sha256") }}</th>
+                    <th>{{ i18n.t("cold.col_locator") }}</th>
+                    <th>{{ i18n.t("cold.col_requested_at") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in stage_in_requests %}
+                <tr>
+                    <td>
+                        {% if req.status == "completed" %}
+                        <span class="status-pill status-pill-ready">{{ req.status }}</span>
+                        {% else if req.status == "queued" || req.status == "in_progress" %}
+                        <span class="status-pill status-pill-processing">{{ req.status }}</span>
+                        {% else %}
+                        <span class="status-pill status-pill-failed">{{ req.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td><code>{{ req.backend_id }}</code></td>
+                    <td><code>{{ req.blob_sha256 }}</code></td>
+                    <td><code>{{ req.locator }}</code></td>
+                    <td class="td-muted">{{ req.requested_at_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

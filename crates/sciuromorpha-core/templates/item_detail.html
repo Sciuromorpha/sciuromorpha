@@ -1,0 +1,186 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ item.title }} · {{ i18n.t("app.name") }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="/">&larr; {{ i18n.t("item.back_to_library") }}</a>
+
+<article class="section-block">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">{{ item.title }}</h1>
+            <p class="meta-line">
+                <span>{{ item.source_type }}</span>
+                <span class="meta-sep">·</span>
+                <span>{{ item.item_type }}</span>
+                <span class="meta-sep">·</span>
+                <span class="status-text {% if item.status == "ready" %}status-ready{% else %}status-processing{% endif %}">{{ item.status }}</span>
+                {% for tag in item.acl_tags %}
+                <span class="meta-sep">·</span>
+                <span>acl:{{ tag }}</span>
+                {% endfor %}
+                <span class="meta-sep">·</span>
+                <span>{{ item.captured_at_display }}</span>
+            </p>
+        </div>
+
+        {% if is_owner %}
+        <div class="detail-actions">
+            {% match immich_open_url %}
+            {% when Some with (url) %}
+            <a class="btn btn-secondary btn-sm" href="{{ url }}" target="_blank" rel="noopener noreferrer">
+                {{ i18n.t("item.open_immich") }} &#8599;
+            </a>
+            {% when None %}
+            {% endmatch %}
+            {% if can_promote_immich %}
+            <button type="button"
+                    class="btn-sm"
+                    hx-post="/api/admin/items/{{ item.id }}/promote-immich"
+                    hx-target="#promote-immich-status"
+                    hx-swap="innerHTML"
+                    hx-confirm="{{ i18n.t("item.promote_confirm") }}">
+                {{ i18n.t("item.promote_immich") }}
+            </button>
+            {% endif %}
+            <button type="button"
+                    class="btn-danger btn-sm"
+                    hx-delete="/api/admin/items/{{ item.id }}"
+                    hx-confirm="{{ i18n.t("item.delete_item_confirm") }}">
+                {{ i18n.t("item.delete_item") }}
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="promote-immich-status"></div>
+
+    {% if !item.author_names.is_empty() %}
+    <p class="meta-line">{{ i18n.t("item.authors_label") }}: {{ item.author_names.join(", ") }}</p>
+    {% endif %}
+
+    {% match item.source_url %}
+    {% when Some with (url) %}
+    <p class="meta-line">{{ i18n.t("item.source_url_label") }}: <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a></p>
+    {% when None %}
+    {% endmatch %}
+
+    {% if has_primary_video %}
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.video_heading") }}</h2>
+        <video controls preload="metadata" src="/blobs/{{ item.id }}/role/primary_video"></video>
+    </section>
+    {% endif %}
+
+    {% if !primary_images.is_empty() %}
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.gallery_heading") }} ({{ primary_images.len() }})</h2>
+        <div class="gallery-grid">
+            {% for img in primary_images %}
+            <a href="/blobs/{{ item.id }}/sha256/{{ img.sha256 }}" target="_blank" rel="noopener noreferrer">
+                <img src="/blobs/{{ item.id }}/sha256/{{ img.sha256 }}" alt="{{ item.title }}" loading="lazy" />
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if item.has_derived_audio %}
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.audio_heading") }}</h2>
+        <audio controls preload="metadata" src="/blobs/{{ item.id }}/role/derived_audio"></audio>
+    </section>
+    {% endif %}
+
+    {% match description %}
+    {% when Some with (desc) %}
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.description_heading") }}</h2>
+        <p class="prose-block">{{ desc }}</p>
+    </section>
+    {% when None %}
+    {% endmatch %}
+
+    {% match extracted_text %}
+    {% when Some with (text) %}
+    {% if !text.is_empty() %}
+    <section class="detail-section">
+        <details class="details-box">
+            <summary>{{ i18n.t("item.extracted_text_heading") }}</summary>
+            <pre class="prose-block" style="margin-top: 0.75rem; font-family: inherit;">{{ text }}</pre>
+        </details>
+    </section>
+    {% endif %}
+    {% when None %}
+    {% endmatch %}
+
+    {% if !related_items.is_empty() %}
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.related_heading") }}</h2>
+        <ul class="plain-list">
+            {% for rel in related_items %}
+            <li>
+                <div>
+                    <a href="/items/{{ rel.item_id }}">{{ rel.title }}</a>
+                    <div class="meta-line">
+                        <span>{{ rel.relation_type }}</span>
+                        <span class="meta-sep">·</span>
+                        <span>{{ rel.source_type }}</span>
+                        <span class="meta-sep">·</span>
+                        <span>{{ rel.item_type }}</span>
+                        {% match rel.notes %}
+                        {% when Some with (note) %}
+                        <span class="meta-sep">·</span>
+                        <span>{{ note }}</span>
+                        {% when None %}
+                        {% endmatch %}
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.blobs_heading") }}</h2>
+        {% if blobs.is_empty() %}
+        <p class="meta-line">{{ i18n.t("item.blobs_empty") }}</p>
+        {% else %}
+        <ul class="plain-list">
+            {% for b in blobs %}
+            <li>
+                <div>
+                    <strong>{{ b.role }}</strong>
+                    <span class="meta-sep">·</span>
+                    <code>{{ b.sha256 }}</code>
+                    <div class="meta-line">
+                        {{ b.mime_type }}
+                        <span class="meta-sep">·</span>
+                        {{ b.size_bytes }} B
+                        <span class="meta-sep">·</span>
+                        <a href="/blobs/{{ item.id }}/role/{{ b.role }}" target="_blank">{{ i18n.t("item.blob_direct_link") }}</a>
+                    </div>
+                </div>
+                {% if is_owner %}
+                <button type="button"
+                        class="btn-danger btn-sm"
+                        hx-delete="/api/admin/items/{{ item.id }}/blobs/{{ b.id }}"
+                        hx-target="closest li"
+                        hx-swap="outerHTML"
+                        hx-confirm="{{ i18n.t("item.blob_delete_confirm") }}">
+                    {{ i18n.t("item.blob_delete") }}
+                </button>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+
+    <section class="detail-section">
+        <h2 class="section-heading">{{ i18n.t("item.extra_meta_heading") }}</h2>
+        <pre class="code-block">{{ extra_meta_pretty }}</pre>
+    </section>
+</article>
+{% endblock %}
